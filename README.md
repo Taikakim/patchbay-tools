@@ -10,7 +10,7 @@ Mods for Bitwig Studio, loaded with [Patchbay](https://github.com/shaboogen-dev/
 
 **They work only on Bitwig 6.0.11 for Linux.** Patchbay mods use Bitwig's internals, which change with every version. Save your work before you load one, and try it on a copy of a project first.
 
-The melodies are written on your own computer, by a small program that runs on the processor. Nothing is sent anywhere.
+The melodies are written on your own computer, by a small program that runs on the processor. No data is sent out.
 
 ## Install
 
