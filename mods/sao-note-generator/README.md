@@ -3,7 +3,7 @@
 
 Continues a line you have started. Select notes, press **Generate**, and up to four different continuations appear after the last selected note, one at a time. Listen to them in place, keep one with **Apply**, or click away and nothing has changed.
 
-The notes are written by a small program on this computer, on the processor, at low priority so that Bitwig comes first. Nothing is sent anywhere.
+The notes are written by a small program on this computer, on the processor, at low priority so that Bitwig comes first. Nothing is sent anywhere. It runs [Orpheus Music Transformer](https://huggingface.co/asigalov61/Orpheus-Music-Transformer) by asigalov61 (Apache 2.0).
 
 Continuing notes and the guide note have been tried in Bitwig and work.
 

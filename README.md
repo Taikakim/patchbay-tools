@@ -12,6 +12,12 @@ Mods for Bitwig Studio, loaded with [Patchbay](https://github.com/shaboogen-dev/
 
 The melodies are written on your own computer, by a small program that runs on the processor. No data is sent out.
 
+## The model is Orpheus
+
+The melodies come from **[Orpheus Music Transformer](https://huggingface.co/asigalov61/Orpheus-Music-Transformer)**, made and trained by **[asigalov61](https://huggingface.co/asigalov61)** (Project Los Angeles / Tegridy Code) and shared under the Apache 2.0 licence. We did not train it. All its musical knowledge is their work: please visit their page, which also has larger models, live demos and the training code.
+
+What we made is the part around it: the mod, the program that runs the model without Python, and the rules for key, range, jumps and direction. The file `install.sh` downloads is their medium model, `Orpheus_Music_Transformer_Trained_Model_128497_steps_0.6934_loss_0.7927_acc.pth`, converted to another file format and compressed to 8 bits, with nothing else changed.
+
 ## Install
 
 You need Bitwig 6.0.11, a 64-bit Intel or AMD processor, about 1 GB of memory and 1 GB of disk. The ready-made program needs a Linux from about 2024 or later (glibc 2.38: Ubuntu 24.04, Fedora 39, Debian 13, or any rolling one).
@@ -60,4 +66,4 @@ The file is used where it is, so keep it there.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The model and the libraries are by others, under Apache 2.0 and MIT: [NOTICE.md](NOTICE.md).
+Our own code is MIT, see [LICENSE](LICENSE). The model is Orpheus Music Transformer by asigalov61, under Apache 2.0. The libraries, and the mod our stem export is based on, are by others too: [NOTICE.md](NOTICE.md).
