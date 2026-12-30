@@ -1,0 +1,43 @@
+{
+  "manifest_version": 2,
+  "mod": {
+    "id": "sao-note-generator",
+    "name": "Piano Roll: Generate",
+    "area": "Piano Roll",
+    "version": "0.1.0-dev.9",
+    "author": "GHOST-NOTE",
+    "description": "Continues the selected notes from a block in the Note Inspector: hear up to four takes in place, keep one",
+    "documentation": "readme"
+  },
+  "built_against": { "bitwig_version": "6.0.11", "platform": "linux", "architecture": "x64" },
+  "requires": [
+    { "id": "piano-roll-framework", "min_version": "0.2.0-dev.1" },
+    { "id": "inspector-composition-framework", "min_version": "0.3.0-dev.2" },
+    { "id": "notifications-framework", "min_version": "0.3.0-dev.1" },
+    { "id": "preferences-composition-framework", "min_version": "1.0.0" },
+    { "id": "action-menu-composition-framework", "min_version": "0.9.0-dev.4" }
+  ],
+  "resources": {
+    "readme": { "kind": "file", "path": "README.md", "media_type": "text/markdown" }
+  },
+  "registrations": [
+    {
+      "id": "inspector",
+      "consumer": "inspector-composition-framework",
+      "descriptor": "inspector-blocks.properties",
+      "jar": "helper.jar"
+    },
+    {
+      "id": "preferences",
+      "consumer": "preferences-composition-framework",
+      "descriptor": "preferences.properties",
+      "jar": "helper.jar"
+    },
+    {
+      "id": "actions",
+      "consumer": "action-menu-composition-framework",
+      "descriptor": "actions.properties",
+      "jar": "helper.jar"
+    }
+  ]
+}

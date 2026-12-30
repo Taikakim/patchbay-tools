@@ -1,0 +1,6 @@
+/dist/
+/build/
+/engine/build*/
+__pycache__/
+*.gguf
+*.gguf.part

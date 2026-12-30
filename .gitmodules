@@ -1,0 +1,3 @@
+[submodule "engine/ggml"]
+	path = engine/ggml
+	url = https://github.com/ggml-org/ggml

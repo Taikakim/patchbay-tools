@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "mod": {
+    "id": "sao-stem-export",
+    "name": "SAO: Stem Export by Plan",
+    "area": "Export",
+    "version": "0.1.0-dev.6",
+    "author": "SAO project",
+    "description": "Export Audio runs a prepared plan: each pass solos one track (or none) and renders a list of tracks to files. Based on Export: Stems with Bus Effects by kalifrn (MIT).",
+    "documentation": "readme"
+  },
+  "built_against": { "bitwig_version": "6.0.11", "platform": "linux", "architecture": "x64" },
+  "resources": { "readme": { "kind": "file", "path": "README.md", "media_type": "text/markdown" } }
+}
