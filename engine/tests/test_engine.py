@@ -70,6 +70,14 @@ def main():
     assert engine.read() == {"id": 7, "error": "Select some notes first"}
     engine.send(request(8, range=[90, 60]))
     assert engine.read() == {"id": 8, "error": "Generating failed (see the engine log)"}
+    crowd = [{"start": i / 50, "length": .1, "key": 40 + i % 50, "velocity": .5} for i in range(4000)]
+    engine.send(request(20, notes=crowd))
+    time.sleep(.3)
+    start = time.time()
+    engine.send(request(21, takes=1, length_beats=4))
+    assert engine.read()["id"] == 21
+    print(f"a crowded selection stopped, and the next answered, within {time.time() - start:.1f} s")
+    assert time.time() - start < 6
     long = [{"start": i / 4, "length": .2, "key": 50 + i % 13, "velocity": .5} for i in range(2000)]
     engine.send(request(9, notes=long, takes=1, length_beats=4))
     assert engine.read()["notes"]

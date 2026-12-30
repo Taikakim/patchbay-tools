@@ -11,11 +11,14 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <stdexcept>
 
 namespace {
 constexpr int CONTEXT_STEP = 1024; // the attention cache grows by this many tokens
 constexpr int BATCH = 512;         // tokens computed at once while reading a phrase
+constexpr int SLIDE = 1024;        // a sequence that is too long loses this many at once, so that the cache lasts a while
+constexpr int TOKENS = 18816;      // melody.cpp needs the scores of these
 
 struct Layer {
     ggml_tensor *attn_norm, *q, *k, *v, *out, *ff_norm, *up, *up_bias, *down, *down_bias;
@@ -82,7 +85,9 @@ struct Model::State {
     }
 
     void start_backend(int threads) {
-        ggml_backend_load_all(); // the processor back end that fits this processor best
+        // Only from the program's own folder: the current one is the caller's.
+        const std::string folder = std::filesystem::read_symlink("/proc/self/exe").parent_path().string();
+        ggml_backend_load_all_from_path(folder.c_str()); // the processor back end that fits this processor best
         backend = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_CPU, nullptr);
         if (!backend) throw std::runtime_error("no processor back end was found next to the program");
         ggml_backend_reg_t reg = ggml_backend_dev_backend_reg(ggml_backend_get_device(backend));
@@ -112,6 +117,9 @@ struct Model::State {
         rope_base = (float) number("melody.rope_base");
         eps = (float) number("melody.norm_eps");
         const int depth = (int) number("melody.layers"), wide = (int) number("melody.ff_dim"), inner = heads * head;
+        if (dim < 1 || heads < 1 || head < 1 || rotary < 2 || rotary > head || vocab < TOKENS || longest <= SLIDE || depth < 1) {
+            throw std::runtime_error("the model file is of another kind: " + path);
+        }
         embedding = tensor("embedding", dim, vocab);
         final_norm = tensor("final_norm", dim);
         to_logits = tensor("logits", dim, vocab);
@@ -231,8 +239,8 @@ Model::~Model() = default;
 
 const std::vector<float>& Model::logits(const std::vector<int>& whole) {
     if (whole.empty()) throw std::invalid_argument("no tokens");
-    // Only the newest part of a very long phrase fits.
-    const std::vector<int> seq(whole.end() - std::min<size_t>(whole.size(), s->longest), whole.end());
+    const size_t over = whole.size() > (size_t) s->longest ? whole.size() - s->longest : 0;
+    const std::vector<int> seq(whole.begin() + (over + SLIDE - 1) / SLIDE * SLIDE, whole.end());
     for (int t : seq) {
         if (t < 0 || t >= s->vocab) throw std::invalid_argument("not a token");
     }
@@ -241,6 +249,7 @@ const std::vector<float>& Model::logits(const std::vector<int>& whole) {
     const int past = (int) (std::mismatch(seq.begin(), seq.begin() + both, s->seen.begin()).first - seq.begin());
     s->seen.resize(past); // if computing fails, what follows is unknown
     for (int i = past; i < (int) seq.size(); i += BATCH) {
+        if (i > past) pause();
         const int n = std::min(BATCH, (int) seq.size() - i);
         s->run(seq.data() + i, n, i, i + n == (int) seq.size());
         s->seen.insert(s->seen.end(), seq.begin() + i, seq.begin() + i + n);

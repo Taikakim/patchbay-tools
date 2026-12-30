@@ -11,6 +11,6 @@ cmake --build engine/build-portable -j "${JOBS:-8}"
 "$BIN/melody-tests"
 tar --owner=0 --group=0 --sort=name --exclude=melody-tests --transform='s,^\./,,' \
   -czf "dist/melody-engine-$VERSION-linux-x64.tar.gz" LICENSE NOTICE.md licenses -C "$BIN" .
-cp "$1" dist/orpheus-melody-q8.gguf
+[ "$1" -ef dist/orpheus-melody-q8.gguf ] || cp "$1" dist/orpheus-melody-q8.gguf
 (cd dist && sha256sum "melody-engine-$VERSION-linux-x64.tar.gz" orpheus-melody-q8.gguf) >install.sha256
 cat install.sha256

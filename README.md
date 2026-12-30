@@ -45,10 +45,12 @@ Quit Bitwig, untick the mod in Patchbay and click **Load**. The program and mode
 
 ## A model of your own
 
-Generate can use a second model, chosen with **Model: My melodies**. If you have trained an adapter for the same Orpheus model, make a model file from it and install it. This one step needs Python with torch, numpy and gguf:
+Generate can use a second model, chosen with **Model: My melodies**. If you have trained a LoRA adapter for the Orpheus medium model (`Orpheus_Music_Transformer_Trained_Model_128497…pth`), make a model file from it and install it. No trainer is included, and the adapter must be in the simple format described at the top of `engine/tools/convert.py`; files from PEFT are not. This step needs Python with torch, numpy and gguf:
 
     python engine/tools/convert.py ORPHEUS.pth mine.gguf --adapter ADAPTER.pt
     ./install.sh --own-model mine.gguf
+
+The file is used where it is, so keep it there.
 
 ## Build it yourself
 

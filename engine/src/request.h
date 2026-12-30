@@ -87,6 +87,7 @@ Item parse(const std::string& text) {
             if (in_key) r.scale = scale;
         }
         for (const json& n : list(j.at("notes"))) {
+            if (std::abs(number(n.at("start"))) > 1e7 || std::abs(number(n.at("length"))) > 1e7) throw Unreadable{};
             r.notes.push_back({number(n.at("start")), number(n.at("length")), (int) whole(n.at("key"), 0, 127), number(n.at("velocity"))});
         }
         if (j.contains("follow")) r.follow = number(j["follow"]);

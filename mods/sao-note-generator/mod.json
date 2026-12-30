@@ -4,7 +4,7 @@
     "id": "sao-note-generator",
     "name": "Piano Roll: Generate",
     "area": "Piano Roll",
-    "version": "0.1.0-dev.9",
+    "version": "0.1.0-dev.10",
     "author": "GHOST-NOTE",
     "description": "Continues the selected notes from a block in the Note Inspector: hear up to four takes in place, keep one",
     "documentation": "readme"

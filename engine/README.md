@@ -24,7 +24,7 @@ One JSON object per line. It says `{"ready": true}` when it can be asked. Closin
      "key": {"root": 9, "scale": [0, 2, 3, 5, 7, 8, 10]}, "in_key": true,
      "max_jump": 7, "range": null, "shape": "free"}
 
-(One line in reality.) Times are in beats, `velocity` is 0 to 1, `range` is `[low, high]` as MIDI notes, `shape` is `free`, `rise`, `fall` or `arch`. `key`, `max_jump` and `range` may be `null`. These may be left out:
+(One line in reality.) Times are in beats, at most 10 million from 0; `velocity` is 0 to 1, `range` is `[low, high]` as MIDI notes, `shape` is `free`, `rise`, `fall` or `arch`. `key`, `max_jump` and `range` may be `null`. The last 64 beats of `notes` are read, and at most about 1,300 notes. These may be left out:
 
 | Field | What it does |
 |---|---|
@@ -39,7 +39,7 @@ Replies:
     {"id": 1, "take": 1, "takes": 4, "error": "No notes came back; try more variety or a wider range"}
     {"id": 1, "error": "Generating failed (see the engine log)"}
 
-A newer request, or `{"cancel": true}`, stops the running one, and nothing more is said about it. The same request with the same seed gives the same notes on the same kind of processor.
+A newer request, or `{"cancel": true}`, stops the running one, and nothing more is said about it. The same request with the same seed usually gives the same notes, but not always: tiny rounding differences can tip a close choice.
 
 ## How close it is to the original
 

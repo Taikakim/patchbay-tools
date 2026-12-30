@@ -125,6 +125,9 @@ int main(int argc, char** argv) {
         write({{"ready", true}});
         Inbox inbox;
         std::thread reader([&] { inbox.read(); });
+        model.pause = [&] {
+            if (inbox.newer()) throw Stopped{};
+        };
         const Step step = [&](const std::vector<int>& seq) -> const std::vector<float>& { return model.logits(seq); };
         for (Item item = inbox.next(); !item.end; item = inbox.next()) {
             if (!item.error.is_null()) write(item.error);

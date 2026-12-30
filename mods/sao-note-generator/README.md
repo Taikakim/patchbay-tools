@@ -65,6 +65,7 @@ In **Settings > Mods**, section **Generate**:
 - If the new notes would pass the end of the clip, a message says so, and the takes are made anyway. Bitwig may not play the part past the end.
 - Notes already in the clip after the selection stay. Where a new note lands on one of the same pitch, Apply shortens or replaces the old one. The preview shows the old note whole, and a message says so.
 - Take and Apply work only while the notes you asked on are selected. In another project they are off.
+- Of a very crowded selection, such as a dense drum clip, only about the last 1,300 notes are read.
 - Curved lines in a guide's pitch curve are read as straight lines between their points.
 - Pitch bends in the phrase aren't read, and new notes have none.
 - With **Play the preview** off, the guide note still sounds.
@@ -86,6 +87,6 @@ In **Settings > Mods**, section **Generate**:
 
 Build: see the [main guide](../../README.md#build-it-yourself). `Song.java` and `BitwigDrags.java` hold everything that uses Bitwig's internal names. The rest that needs no Bitwig is tested, from this folder:
 
-    J=/usr/lib/jvm/java-25-openjdk/bin    # plain javac is Java 11 here
+    J=/usr/lib/jvm/java-25-openjdk/bin    # the bin folder of a JDK 21 or later
     $J/javac --release 21 -d /tmp/notegen-test src/sao/notegen/{Wire,EngineClient,Takes,Values,Guide,EngineSetup}.java test/*.java
     for t in WireTest EngineClientTest TakesTest ValuesTest; do $J/java -cp /tmp/notegen-test $t; done

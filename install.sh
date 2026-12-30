@@ -34,27 +34,26 @@ good() { [ -f "$2" ] && [ "$(sha256sum <"$2" | cut -d' ' -f1)" = "$(sed -n "s/  
 # Puts a checked copy of the named file in $TO.
 fetch() {
   if good "$1" "$TO/$1"; then echo "have $1"; return; fi
-  part=$TO/$1.part
+  part=$TO/$1-$VERSION.part
   if [ -n "$FROM" ]; then
     cp "$FROM/$1" "$part"
   else
     echo "downloading $1"
-    curl -fsSL -C - -o "$part" "https://github.com/$REPO/releases/download/v$VERSION/$1" 2>/dev/null ||
-      { command -v gh >/dev/null && gh release download "v$VERSION" -R "$REPO" -p "$1" -O "$part" --clobber; } ||
-      fail "could not download $1"
+    curl -fL --progress-bar -C - -o "$part" "https://github.com/$REPO/releases/download/v$VERSION/$1" ||
+      { command -v gh >/dev/null && echo "trying with gh" && gh release download "v$VERSION" -R "$REPO" -p "$1" -O "$part" --clobber; } ||
+      fail "could not download $1, see above. If it goes on failing, delete $part if it is there, and try again"
   fi
   good "$1" "$part" || fail "the download is damaged: delete $part and run this again"
   mv "$part" "$TO/$1"
 }
 
 BIN=$TO/engine-$VERSION
+[ -z "$BUILD" ] || BIN=$BIN-local
 mkdir -p "$BIN" "$(dirname "$CONFIG")"
 if [ -n "$BUILD" ]; then
-  BIN=$TO/engine-$VERSION-local
-  mkdir -p "$BIN"
   [ -f "$HERE/engine/ggml/CMakeLists.txt" ] || git -C "$HERE" submodule update --init --depth 1
   cmake -S "$HERE/engine" -B "$HERE/build" >/dev/null
-  cmake --build "$HERE/build" -j "$(nproc)" --target melody-engine
+  nice cmake --build "$HERE/build" -j "$(nproc)" --target melody-engine
   cp --remove-destination "$HERE/build/melody-engine" "$BIN/"
 else
   fetch "$ENGINE"
@@ -73,7 +72,7 @@ try "$TO/$MODEL"
 
 # Other lines of the config stay as they are.
 touch "$CONFIG"
-set_line() { { grep -v "^$1=" "$CONFIG" || true; echo "$1=$2"; } >"$CONFIG.new"; mv "$CONFIG.new" "$CONFIG"; }
+set_line() { { grep -v "^$1=" "$CONFIG" || true; echo "$1=$2"; } >"$CONFIG.new"; cat "$CONFIG.new" >"$CONFIG"; }
 set_line program "$BIN/melody-engine"
 set_line model "$TO/$MODEL"
 [ -z "$OWN" ] || set_line own_model "$OWN"

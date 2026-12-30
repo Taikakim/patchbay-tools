@@ -16,6 +16,7 @@ constexpr int BOS = 18816, WAITS = 256, PITCHES = 256, DURATIONS = 16768, LAST_D
 constexpr int LEAD = PITCHES + 128 * 81;  // a synth lead, pitch 0
 constexpr int LOUDNESS = 5;               // of 0-7, as the model was trained to expect of a lead
 constexpr double READ_BEATS = 64;         // how far back the line is read
+constexpr size_t READ_NOTES = 1300;       // and at most this many notes, about 4 seconds of reading
 constexpr double TOP_P = 0.95;            // the unlikeliest 5 % are never taken
 constexpr int GRIDS[] = {4, 3, 6, 8};     // lines per beat: 16ths, 8th and 16th triplets, 32nds
 constexpr int TRIES = 4;                  // a nearly empty take is made again
@@ -160,6 +161,15 @@ std::vector<Note> continue_line(const Request& r, int take, const Step& step, co
     for (const Note& n : r.notes) {
         if (n.start + n.length > join - READ_BEATS) read.push_back(n);
     }
+    if (read.empty()) throw std::runtime_error("the notes are too far apart");
+    if (read.size() > READ_NOTES) { // the newest ones, chords whole
+        std::vector<double> starts;
+        for (const Note& n : read) starts.push_back(n.start);
+        const auto oldest = starts.end() - READ_NOTES;
+        std::nth_element(starts.begin(), oldest, starts.end());
+        const double from = *oldest;
+        read.erase(std::remove_if(read.begin(), read.end(), [&](const Note& n) { return n.start < from; }), read.end());
+    }
     const auto earlier = [](const Note& a, const Note& b) { return a.start < b.start; };
     const double t0 = std::min_element(read.begin(), read.end(), earlier)->start;
     const double latest = std::max_element(read.begin(), read.end(), earlier)->start;
@@ -204,6 +214,7 @@ std::vector<Note> continue_line(const Request& r, int take, const Step& step, co
     const double pull = r.follow / 100;          // per semitone from the asked height
     const double velocity = median_velocity(r.notes);
 
+    tell(0);
     std::vector<Note> best;
     for (int attempt = 0; attempt < TRIES; attempt++) {
         Dice dice{(uint64_t) (r.seed * 1000 + take + attempt * 100000)};

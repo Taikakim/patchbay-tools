@@ -62,6 +62,11 @@ void rules() {
     }
     r.guide = {{4, 65}, {8, 80}};
     for (const Note& n : take(r)) check(n.start >= 4 && n.start + n.length <= 8 + 1e-9, "inside the guide's time");
+    Request crowd = line({60, 62});
+    for (int i = 0; i < 9000; i++) crowd.notes.push_back({i / 200.0, 0.1, 40 + i % 50, 0.8});
+    size_t longest = 0;
+    const Step measured = [&](const std::vector<int>& seq) -> const std::vector<float>& { return longest = std::max(longest, seq.size()), stand_in(seq); };
+    check(!continue_line(crowd, 0, measured, [] { return false; }, [](double) {}).empty() && longest < 5000, "of a crowd, the newest are read");
     const auto same = take(line({60, 62})), again = take(line({60, 62})), other = take(line({60, 62}), 1);
     check(same.size() == again.size() && same[0].start == again[0].start && same.back().key == again.back().key, "a seed repeats");
     check(other.size() != same.size() || other.back().key != same.back().key, "another take differs");
@@ -88,7 +93,7 @@ void reading() {
           ",\"notes\":[60]", ",\"notes\":[{\"start\":0,\"length\":1,\"key\":60}]", ",\"notes\":{\"a\":1}", ",\"follow\":101",
           ",\"follow\":-1", ",\"follow\":null", ",\"progress\":1", ",\"guide\":[]", ",\"guide\":[[4,60]]", ",\"guide\":[[4,60],[4,61]]",
           ",\"guide\":[[5,60],[4,61]]", ",\"guide\":[[4,60],[8]]", ",\"guide\":[4,8]", ",\"guide\":\"up\"", ",\"guide\":[[0,60],[8,60]]",
-          ",\"task\":\"sing\"", ",\"task\":3", ",\"notes\":[{\"start\":0,\"length\":1,\"key\":200,\"velocity\":1}]"}) {
+          ",\"notes\":[{\"start\":1e18,\"length\":1,\"key\":60,\"velocity\":1}]", ",\"task\":\"sing\"", ",\"task\":3", ",\"notes\":[{\"start\":0,\"length\":1,\"key\":200,\"velocity\":1}]"}) {
         check(parse(with(bad)).error["error"] == UNREADABLE, std::string("refused: ") + bad);
     }
     for (const char* bad : {"", "{", "[]", "null", "{}", "\"continue\"", "\xff\xfe"}) check(!parse(bad).error.is_null(), std::string("refused: ") + bad);
