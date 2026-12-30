@@ -16,7 +16,14 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#define NOMINMAX
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 namespace {
 constexpr const char* NO_NOTES = "No notes came back; try more variety or a wider range";
@@ -97,8 +104,12 @@ int scores(Model& model) {
 
 /// Bitwig comes first, for the processor and, by the kernel's own choice of what to end, when memory runs out.
 void give_way() {
+#ifdef _WIN32
+    if (!SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS)) std::cerr << "running at normal priority" << std::endl;
+#else
     if (nice(10) == -1) std::cerr << "running at normal priority" << std::endl;
     std::ofstream("/proc/self/oom_score_adj") << 1000;
+#endif
 }
 } // namespace
 
@@ -117,7 +128,12 @@ int main(int argc, char** argv) {
         std::cerr << "usage: melody-engine --model FILE.gguf [--threads N]" << std::endl;
         return 2;
     }
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#else
     std::signal(SIGPIPE, SIG_IGN);
+#endif
     give_way();
     try {
         Model model(path, threads);

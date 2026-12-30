@@ -37,4 +37,4 @@ When `~/.config/sao/stem_plan.tsv` exists, the next export runs that instead, an
 - `~/.config/sao/stem_export.log`: what each export did
 - `~/.config/sao/stem_census.tsv`: every track the mod saw
 
-Runs on Bitwig 6.0.11 for Linux only.
+Written for Bitwig 6.1.4; Patchbay translates it for 6.0 to 6.1.10 on Linux and Windows. Tried in Bitwig on 6.0.11 for Linux only, in an earlier version.

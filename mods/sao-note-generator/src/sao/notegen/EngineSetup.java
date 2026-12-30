@@ -1,5 +1,5 @@
 // Owner: GHOST-NOTE (created 2026-12-29)
-// Last edited: GHOST-NOTE 2026-12-30 — starts the C++ engine
+// Last edited: GHOST-NOTE 2026-12-30 — starts the C++ engine; Windows
 package sao.notegen;
 
 import java.io.IOException;
@@ -26,7 +26,7 @@ public final class EngineSetup {
      *  a model's drive may be away: not for Bitwig's UI thread.
      *  With "program" it is the C++ engine; without it, the older Python one ("python", "engine" and "lora"). */
     public static List<String> command(Path config, boolean ownModel) throws IOException {
-        if (!Files.exists(config)) throw new IOException("the file " + config + " is missing: run install.sh");
+        if (!Files.exists(config)) throw new IOException("the file " + config + " is missing: run the installer (see the README)");
         var paths = new Properties();
         try (var in = Files.newBufferedReader(config)) {
             paths.load(in);

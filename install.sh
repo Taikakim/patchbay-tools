@@ -6,7 +6,8 @@
 #   ./install.sh --own-model F.gguf  also offer a model of your own as "My melodies"
 #   ./install.sh --from FOLDER       take the downloads from a folder
 set -eu
-VERSION=0.1.0
+VERSION=0.1.1
+MODEL_VERSION=0.1.0    # the release that holds the model: it is large and seldom changes
 REPO=Taikakim/patchbay-tools
 ENGINE=melody-engine-$VERSION-linux-x64.tar.gz
 MODEL=orpheus-melody-q8.gguf
@@ -34,13 +35,15 @@ good() { [ -f "$2" ] && [ "$(sha256sum <"$2" | cut -d' ' -f1)" = "$(sed -n "s/  
 # Puts a checked copy of the named file in $TO.
 fetch() {
   if good "$1" "$TO/$1"; then echo "have $1"; return; fi
-  part=$TO/$1-$VERSION.part
+  release=$VERSION
+  [ "$1" != "$MODEL" ] || release=$MODEL_VERSION
+  part=$TO/$1-$release.part
   if [ -n "$FROM" ]; then
     cp "$FROM/$1" "$part"
   else
     echo "downloading $1"
-    curl -fL --progress-bar -C - -o "$part" "https://github.com/$REPO/releases/download/v$VERSION/$1" ||
-      { command -v gh >/dev/null && echo "trying with gh" && gh release download "v$VERSION" -R "$REPO" -p "$1" -O "$part" --clobber; } ||
+    curl -fL --progress-bar -C - -o "$part" "https://github.com/$REPO/releases/download/v$release/$1" ||
+      { command -v gh >/dev/null && echo "trying with gh" && gh release download "v$release" -R "$REPO" -p "$1" -O "$part" --clobber; } ||
       fail "could not download $1, see above. If it goes on failing, delete $part if it is there, and try again"
   fi
   good "$1" "$part" || fail "the download is damaged: delete $part and run this again"

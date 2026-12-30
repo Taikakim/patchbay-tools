@@ -1,11 +1,11 @@
 package com.sao.mods.stemexport;
 
-import bitwig.obf.QCL; // a track's mixer section (volume, pan, mute, solo)
-import bitwig.obf.Tim; // a track in the project
-import bitwig.obf.cTt; // the render settings an export task runs with
-import com.bitwig.flt.document.core.master.vae; // the project document
-import com.bitwig.ramona.core.HTX; // the document's host: runs work later on the document thread
-import com.bitwig.ramona.core.HmA; // a document context, entered while that work runs
+import bitwig.obf.Jmw; // a track's mixer section (volume, pan, mute, solo)
+import bitwig.obf.xJo; // a track in the project
+import bitwig.obf.Yhp; // the render settings an export task runs with
+import com.bitwig.flt.document.core.master.g2L; // the project document
+import com.bitwig.ramona.core.Rzi; // the document's host: runs work later on the document thread
+import com.bitwig.ramona.core.XKG; // a document context, entered while that work runs
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -25,21 +25,21 @@ import java.util.Map;
  */
 final class StemQueue {
     /** padTrack/padNote: a Drum Machine pad to solo first (controller track index and MIDI note), or -1. */
-    record Pass(Tim solo, List<Tim> targets, String[] paths, int padTrack, int padNote) {
+    record Pass(xJo solo, List<xJo> targets, String[] paths, int padTrack, int padNote) {
     }
 
     private static volatile StemQueue active;
 
-    final vae document;
+    final g2L document;
     final boolean wave;
     final double from;
     final double to;
     private final List<Pass> passes;
-    private final HTX host;
-    private final HmA context;
-    private final Map<Tim, Boolean> solos = new LinkedHashMap<>();
+    private final Rzi host;
+    private final XKG context;
+    private final Map<xJo, Boolean> solos = new LinkedHashMap<>();
     private final boolean soloAsCue;
-    private cTt settings;
+    private Yhp settings;
     private int index;
     private boolean cancelled;
     private boolean finished;
@@ -53,15 +53,15 @@ final class StemQueue {
         this.from = request.from();
         this.to = request.to();
         this.passes = passes;
-        this.host = document.Bpz(); // the document's host
-        this.context = host.bBj(); // the context the document's work runs in
-        for (Object item : document.dpt().gwb()) { // every track in the project, groups' contents included
-            if (item instanceof Tim track) {
-                solos.put(track, mixer(track).jYd()); // its solo state
+        this.host = document.ULc(); // the document's host
+        this.context = host.vpw(); // the context the document's work runs in
+        for (Object item : document.spd().BBT()) { // every track in the project, groups' contents included
+            if (item instanceof xJo track) {
+                solos.put(track, mixer(track).LaE()); // its solo state
             }
         }
-        solos.putIfAbsent(document.PrM(), mixer(document.PrM()).jYd());
-        this.soloAsCue = document.UnV(); // the project's Solo as Cue switch
+        solos.putIfAbsent(document.pWb(), mixer(document.pWb()).LaE());
+        this.soloAsCue = document.oPz(); // the project's Solo as Cue switch
     }
 
     Pass pass(int i) {
@@ -77,13 +77,13 @@ final class StemQueue {
     }
 
     /** Every track the mod can see, by name, to the census file (also tells us which name getter is right). */
-    static void writeCensus(vae document) {
+    static void writeCensus(g2L document) {
         StringBuilder sb = new StringBuilder("index\tname\tdocument_path\tsolo\tactive\n");
         int i = 0;
-        for (Object item : document.dpt().gwb()) {
-            if (item instanceof Tim t) {
+        for (Object item : document.spd().BBT()) {
+            if (item instanceof xJo t) {
                 sb.append(i++).append('\t').append(name(t)).append('\t').append(path(t)).append('\t')
-                  .append(mixer(t).jYd()).append('\t').append(isActive(t)).append('\n');
+                  .append(mixer(t).LaE()).append('\t').append(isActive(t)).append('\n');
             }
         }
 
@@ -95,40 +95,30 @@ final class StemQueue {
         }
     }
 
-    /** True when the track itself is active (not deactivated in Bitwig). Superclass nUD.nRz() on 6.0.11. */
-    static boolean isActive(Tim t) {
-        return t.nRz();
+    /** True when the track itself is active (not deactivated in Bitwig). */
+    static boolean isActive(xJo t) {
+        return t.jhH();
     }
 
-    /** The track's name as the user sees it (Bitwig 6.0.11: aI_(); BXt() is the type, nz() the auto name). */
-    static String name(Tim t) {
-        return call(t, "aI_");
+    /** The track's name as the user sees it (Bitwig has others for its type and its automatic name). */
+    static String name(xJo t) {
+        return t.aI_();
     }
 
     /** Where the track sits in the document, e.g. ".../track_group/owned_main_tracks#1/master_track". */
-    static String path(Tim t) {
-        return call(t, "GZ3");
-    }
-
-    private static String call(Object o, String method) {
-        try {
-            java.lang.reflect.Method m = o.getClass().getMethod(method);
-            m.setAccessible(true);
-            return String.valueOf(m.invoke(o));
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return "?" + method;
-        }
+    static String path(xJo t) {
+        return t.veO();
     }
 
     /** Discovery aid: every String getter of every track in the document, so the name the user sees can be found. */
-    static void dumpGetters(vae document) {
+    static void dumpGetters(g2L document) {
         StringBuilder sb = new StringBuilder();
         int i = 0;
         List<Object> items = new ArrayList<>();
-        for (Object item : document.dpt().gwb()) {
+        for (Object item : document.spd().BBT()) {
             items.add(item);
         }
-        items.add(document.PrM());
+        items.add(document.pWb());
         for (Object item : items) {
             sb.append(i++).append('\t').append(item.getClass().getName());
             for (java.lang.reflect.Method me : item.getClass().getMethods()) {
@@ -191,16 +181,16 @@ final class StemQueue {
 
     // The project's structure, kept for the drum pad passes added once the controller has answered.
     private Path dir;
-    private final List<Tim> fx = new ArrayList<>();
-    private final Map<Tim, Integer> idx = new HashMap<>();
-    private final Map<Tim, List<Tim>> ancestors = new HashMap<>();
-    private final Map<Tim, String> label = new HashMap<>(); // name as the user sees it; groups without " Master"
-    private final Map<String, List<Tim>> leavesByName = new HashMap<>();
-    private final List<Tim> soloOrder = new ArrayList<>();
-    private final java.util.Set<Tim> activeTracks = new java.util.HashSet<>();
+    private final List<xJo> fx = new ArrayList<>();
+    private final Map<xJo, Integer> idx = new HashMap<>();
+    private final Map<xJo, List<xJo>> ancestors = new HashMap<>();
+    private final Map<xJo, String> label = new HashMap<>(); // name as the user sees it; groups without " Master"
+    private final Map<String, List<xJo>> leavesByName = new HashMap<>();
+    private final List<xJo> soloOrder = new ArrayList<>();
+    private final java.util.Set<xJo> activeTracks = new java.util.HashSet<>();
     private Map<String, java.util.Set<String>> sends; // track name -> effect tracks it sends to; null: unknown, use all
 
-    private String stem(Tim t) {
+    private String stem(xJo t) {
         return String.format("%02d_%s", idx.get(t), safe(label.get(t)));
     }
 
@@ -220,18 +210,18 @@ final class StemQueue {
         }
         Path dir = dialogDir(request);
         Files2.log("stem export into " + dir);
-        vae document = request.document();
-        Tim master = null;
-        List<Tim> groups = new ArrayList<>();
-        List<Tim> leaves = new ArrayList<>();
-        List<Tim> fx = new ArrayList<>();
-        Map<Tim, Integer> idx = new HashMap<>();
-        Map<String, Tim> groupAt = new HashMap<>(); // a group's container path -> its output track
-        Map<Tim, String> label = new HashMap<>();
-        Map<Tim, String> where = new HashMap<>();
+        g2L document = request.document();
+        xJo master = null;
+        List<xJo> groups = new ArrayList<>();
+        List<xJo> leaves = new ArrayList<>();
+        List<xJo> fx = new ArrayList<>();
+        Map<xJo, Integer> idx = new HashMap<>();
+        Map<String, xJo> groupAt = new HashMap<>(); // a group's container path -> its output track
+        Map<xJo, String> label = new HashMap<>();
+        Map<xJo, String> where = new HashMap<>();
         int i = 0;
-        for (Object item : document.dpt().gwb()) {
-            if (!(item instanceof Tim t)) {
+        for (Object item : document.spd().BBT()) {
+            if (!(item instanceof xJo t)) {
                 continue;
             }
             String p = path(t);
@@ -257,26 +247,26 @@ final class StemQueue {
             Files2.log("the project's Master track was not found; exporting as Bitwig does");
             return null;
         }
-        Map<Tim, List<Tim>> anc = new HashMap<>();
-        for (Tim t : idx.keySet()) {
-            List<Tim> up = new ArrayList<>();
+        Map<xJo, List<xJo>> anc = new HashMap<>();
+        for (xJo t : idx.keySet()) {
+            List<xJo> up = new ArrayList<>();
             String c = where.get(t);
             if (groups.contains(t)) {
                 c = parent(c); // start from the group's container
             }
             for (c = parent(c); c != null; c = parent(c)) {
-                Tim g = groupAt.get(c);
+                xJo g = groupAt.get(c);
                 if (g != null && g != t) {
                     up.add(g); // innermost first
                 }
             }
             anc.put(t, up);
         }
-        java.util.Set<Tim> activeTracks = new java.util.HashSet<>();
-        for (Tim t : sortByIndex(idx.keySet(), idx)) {
+        java.util.Set<xJo> activeTracks = new java.util.HashSet<>();
+        for (xJo t : sortByIndex(idx.keySet(), idx)) {
             boolean on = isActive(t);
             if (on) {
-                for (Tim g : anc.get(t)) {
+                for (xJo g : anc.get(t)) {
                     if (!isActive(g)) {
                         on = false;
                         break;
@@ -292,7 +282,7 @@ final class StemQueue {
         List<Pass> passes = new ArrayList<>();
         StemQueue q = new StemQueue(request, passes);
         q.dir = dir;
-        for (Tim f : fx) {
+        for (xJo f : fx) {
             if (activeTracks.contains(f)) {
                 q.fx.add(f);
             }
@@ -301,12 +291,12 @@ final class StemQueue {
         q.ancestors.putAll(anc);
         q.label.putAll(label);
         q.activeTracks.addAll(activeTracks);
-        for (Tim t : leaves) {
+        for (xJo t : leaves) {
             q.leavesByName.computeIfAbsent(label.get(t), k -> new ArrayList<>()).add(t);
         }
-        List<Tim> targets = new ArrayList<>(List.of(master));
+        List<xJo> targets = new ArrayList<>(List.of(master));
         List<String> paths = new ArrayList<>(List.of(dir.resolve("mix").toString()));
-        for (Tim t : sortByIndex(idx.keySet(), idx)) {
+        for (xJo t : sortByIndex(idx.keySet(), idx)) {
             if (!activeTracks.contains(t)) {
                 continue;
             }
@@ -318,7 +308,7 @@ final class StemQueue {
             }
         }
         passes.add(q.pass(null, targets, paths, -1, -1));
-        for (Tim t : sortByIndex(idx.keySet(), idx)) {
+        for (xJo t : sortByIndex(idx.keySet(), idx)) {
             if ((groups.contains(t) || leaves.contains(t)) && activeTracks.contains(t)) {
                 q.soloOrder.add(t); // their passes are added in start(), once the controller has listed the sends
             }
@@ -326,26 +316,26 @@ final class StemQueue {
         return q;
     }
 
-    private static List<Tim> sortByIndex(java.util.Collection<Tim> ts, Map<Tim, Integer> idx) {
-        List<Tim> out = new ArrayList<>(ts);
+    private static List<xJo> sortByIndex(java.util.Collection<xJo> ts, Map<xJo, Integer> idx) {
+        List<xJo> out = new ArrayList<>(ts);
         out.sort(java.util.Comparator.comparingInt(idx::get));
         return out;
     }
 
     /** t soloed: its own output too if ownToo, the groups enclosing it, every effect track. Null if nothing to render. */
-    private Pass soloPass(Tim t, String stem, boolean ownToo, int padTrack, int padNote) throws IOException {
-        List<Tim> targets = new ArrayList<>();
+    private Pass soloPass(xJo t, String stem, boolean ownToo, int padTrack, int padNote) throws IOException {
+        List<xJo> targets = new ArrayList<>();
         List<String> paths = new ArrayList<>();
         if (ownToo) {
             targets.add(t);
             paths.add(dir.resolve("pads").resolve(stem).toString());
         }
-        for (Tim g : ancestors.get(t)) {
+        for (xJo g : ancestors.get(t)) {
             targets.add(g);
             paths.add(dir.resolve("ingroup").resolve(stem + "__in_" + safe(label.get(g))).toString());
         }
         java.util.Set<String> fed = fedBy(t);
-        for (Tim f : fx) {
+        for (xJo f : fx) {
             if (fed != null && !fed.contains(label.get(f))) {
                 continue;
             }
@@ -355,7 +345,7 @@ final class StemQueue {
         return targets.isEmpty() ? null : pass(t, targets, paths, padTrack, padNote);
     }
 
-    private Pass pass(Tim solo, List<Tim> targets, List<String> paths, int padTrack, int padNote) throws IOException {
+    private Pass pass(xJo solo, List<xJo> targets, List<String> paths, int padTrack, int padNote) throws IOException {
         for (String p : paths) {
             Files.createDirectories(Path.of(p).getParent());
         }
@@ -363,14 +353,14 @@ final class StemQueue {
     }
 
     /** Effect tracks reached by t's own sends and its groups' sends, or null when unknown (then all are rendered). */
-    private java.util.Set<String> fedBy(Tim t) {
+    private java.util.Set<String> fedBy(xJo t) {
         if (sends == null) {
             return null;
         }
         java.util.Set<String> out = new java.util.HashSet<>();
-        List<Tim> chain = new ArrayList<>(List.of(t));
+        List<xJo> chain = new ArrayList<>(List.of(t));
         chain.addAll(ancestors.get(t));
-        for (Tim c : chain) {
+        for (xJo c : chain) {
             java.util.Set<String> s = sends.get(label.get(c));
             if (s != null && s.contains("?")) {
                 return null; // the controller could not read this track's sends
@@ -399,7 +389,7 @@ final class StemQueue {
     }
 
     private void addSoloPasses() throws IOException {
-        for (Tim t : soloOrder) {
+        for (xJo t : soloOrder) {
             Pass p = soloPass(t, stem(t), false, -1, -1);
             if (p != null) {
                 passes.add(p);
@@ -415,12 +405,12 @@ final class StemQueue {
             if (c.length != 4) {
                 continue;
             }
-            List<Tim> same = leavesByName.get(c[1]);
+            List<xJo> same = leavesByName.get(c[1]);
             if (same == null || same.size() != 1) {
                 Files2.log("drum pads of '" + c[1] + "' skipped: " + (same == null ? "no such track" : "the name is used twice"));
                 continue;
             }
-            Tim t = same.get(0);
+            xJo t = same.get(0);
             if (!activeTracks.contains(t)) {
                 Files2.log("drum pads of deactivated track '" + c[1] + "' skipped");
                 continue;
@@ -437,7 +427,7 @@ final class StemQueue {
     }
 
     /** Starts the first pass. Called from the document's export call. */
-    void start(cTt exportSettings) {
+    void start(Yhp exportSettings) {
         active = this;
         settings = exportSettings;
         // Drum pads are known to the controller script only; ask it off the document thread, then run.
@@ -445,7 +435,7 @@ final class StemQueue {
             String map = Osc.callText("/sao/sendmap", 0, 0, 60000);
             String kits = Osc.callText("/sao/drumkits", 0, 0, 30000);
             host.asyncExec(() -> {
-                host.FhI(context);
+                host.cfM(context);
                 try {
                     readSends(map);
                     addSoloPasses();
@@ -459,7 +449,7 @@ final class StemQueue {
                 } catch (Throwable e) {
                     stop("could not start the plan", e);
                 } finally {
-                    host.Vko();
+                    host.ERO();
                 }
             });
         }, "sao-stem-kits");
@@ -487,13 +477,13 @@ final class StemQueue {
     /** Starts the next pass on the host's queue, once the finished task has unwound. */
     void scheduleNext() {
         host.asyncExec(() -> {
-            host.FhI(context); // enter the document's context
+            host.cfM(context); // enter the document's context
             try {
                 runPass(index);
             } catch (Throwable t) {
                 stop("the plan stopped", t);
             } finally {
-                host.Vko(); // leave it
+                host.ERO(); // leave it
             }
         });
     }
@@ -531,7 +521,7 @@ final class StemQueue {
             }
             boolean go = ok;
             host.asyncExec(() -> {
-                host.FhI(context);
+                host.cfM(context);
                 try {
                     if (go) {
                         render(i);
@@ -541,7 +531,7 @@ final class StemQueue {
                 } catch (Throwable e) {
                     stop("the plan stopped", e);
                 } finally {
-                    host.Vko();
+                    host.ERO();
                 }
             });
         }, "sao-stem-pad");
@@ -551,25 +541,25 @@ final class StemQueue {
 
     private void render(int i) {
         isolate(pass(i).solo());
-        new StemPassTask(this, i).gGl(settings); // start Bitwig's export task for this pass
+        new StemPassTask(this, i).MRY(settings); // start Bitwig's export task for this pass
     }
 
     /** Solos only this track (none for null) and turns Solo as Cue off. */
-    private void isolate(Tim track) {
-        List<?> current = document.dpt().gwb();
+    private void isolate(xJo track) {
+        List<?> current = document.spd().BBT();
         if (track != null && !current.contains(track)) {
             throw new IllegalStateException("a track was removed during the export");
         }
-        if (document.UnV()) {
-            document.TW(false); // Solo as Cue off, or solo wouldn't silence the other tracks on the master
+        if (document.oPz()) {
+            document.ai3(false); // Solo as Cue off, or solo wouldn't silence the other tracks on the master
         }
-        for (Tim each : solos.keySet()) {
-            if (each == document.PrM() || current.contains(each)) {
-                mixer(each).gGl(false); // unsolo
+        for (xJo each : solos.keySet()) {
+            if (each == document.pWb() || current.contains(each)) {
+                mixer(each).MRY(false); // unsolo
             }
         }
         if (track != null) {
-            mixer(track).gGl(true); // solo
+            mixer(track).MRY(true); // solo
         }
     }
 
@@ -585,25 +575,25 @@ final class StemQueue {
         }
         List<?> current;
         try {
-            current = document.dpt().gwb();
+            current = document.spd().BBT();
         } catch (Throwable t) {
             Files2.log("could not restore the solos: the project is gone: " + t);
             return;
         }
-        for (Map.Entry<Tim, Boolean> entry : solos.entrySet()) {
-            Tim track = entry.getKey();
-            if (track != document.PrM() && !current.contains(track)) {
+        for (Map.Entry<xJo, Boolean> entry : solos.entrySet()) {
+            xJo track = entry.getKey();
+            if (track != document.pWb() && !current.contains(track)) {
                 continue; // removed meanwhile
             }
             try {
-                mixer(track).gGl(entry.getValue());
+                mixer(track).MRY(entry.getValue());
             } catch (Throwable t) {
                 Files2.log("could not restore a track's solo: " + t);
             }
         }
         try {
-            if (document.UnV() != soloAsCue) {
-                document.TW(soloAsCue);
+            if (document.oPz() != soloAsCue) {
+                document.ai3(soloAsCue);
             }
         } catch (Throwable t) {
             Files2.log("could not restore Solo as Cue: " + t);
@@ -630,13 +620,13 @@ final class StemQueue {
         finished = true;
         restore();
         try {
-            document.pHh("Plan export stopped: " + (t.getMessage() == null ? what : t.getMessage())); // Bitwig's export error message
+            document.Grk("Plan export stopped: " + (t.getMessage() == null ? what : t.getMessage())); // Bitwig's export error message
         } catch (Throwable ignored) {
             // the message is a courtesy
         }
     }
 
-    private static QCL mixer(Tim track) {
-        return track.iJo(); // the track's mixer section
+    private static Jmw mixer(xJo track) {
+        return track.MIO(); // the track's mixer section
     }
 }

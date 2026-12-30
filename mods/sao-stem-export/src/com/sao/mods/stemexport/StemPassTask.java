@@ -1,12 +1,12 @@
 package com.sao.mods.stemexport;
 
-import bitwig.obf.elU; // the Export Audio task
+import bitwig.obf.kd; // the Export Audio task
 
 /**
  * One pass of the queue: Bitwig's own Export Audio task with this pass's render targets and files.
  * Everything else (formats, dither, the progress window, cancelling, error messages) is Bitwig's.
  */
-final class StemPassTask extends elU {
+final class StemPassTask extends kd {
     private final StemQueue queue;
     private final int pass;
     private boolean completed;
@@ -16,39 +16,39 @@ final class StemPassTask extends elU {
         this.queue = queue;
         this.pass = pass;
         if (!queue.isLast(pass)) {
-            ((elU) this).FhI = null; // the folder Bitwig's task opens when it's done: only after the last pass
+            ((kd) this).cfM = null; // the folder Bitwig's task opens when it's done: only after the last pass
         }
     }
 
     /** The progress window's text. */
     @Override
-    public String FhI() {
+    public String cfM() {
         return "Exporting pass " + (pass + 1) + " of " + queue.count();
     }
 
     /** Bitwig's warning about missing or deactivated plug-ins: before the first pass only. */
     @Override
-    public boolean JsS() {
-        return pass == 0 && super.JsS();
+    public boolean eLY() {
+        return pass == 0 && super.eLY();
     }
 
     /** The user cancelled: no further passes. */
     @Override
-    public void guU() {
+    public void fJR() {
         queue.cancel();
-        super.guU();
+        super.fJR();
     }
 
     /** The pass ended (success or not): Bitwig's completion, then the next pass or the restore. */
     @Override
-    public void FhI(boolean success, String message) {
+    public void cfM(boolean success, String message) {
         if (completed) {
             return;
         }
         completed = true;
         boolean next = false;
         try {
-            super.FhI(success, message);
+            super.cfM(success, message);
             Files2.log("pass " + (pass + 1) + "/" + queue.count() + (success ? " done" : " FAILED: " + message));
             next = queue.passDone(pass, success);
         } catch (Throwable t) {

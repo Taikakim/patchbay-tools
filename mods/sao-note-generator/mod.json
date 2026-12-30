@@ -4,12 +4,12 @@
     "id": "sao-note-generator",
     "name": "Piano Roll: Generate",
     "area": "Piano Roll",
-    "version": "0.1.0-dev.10",
+    "version": "0.1.0-dev.11",
     "author": "GHOST-NOTE",
     "description": "Continues the selected notes from a block in the Note Inspector: hear up to four takes in place, keep one",
     "documentation": "readme"
   },
-  "built_against": { "bitwig_version": "6.0.11", "platform": "linux", "architecture": "x64" },
+  "built_against": { "bitwig_version": "6.1.4", "platform": "linux", "architecture": "x64" },
   "requires": [
     { "id": "piano-roll-framework", "min_version": "0.2.0-dev.1" },
     { "id": "inspector-composition-framework", "min_version": "0.3.0-dev.2" },

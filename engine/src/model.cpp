@@ -13,12 +13,26 @@
 #include <cstdio>
 #include <filesystem>
 #include <stdexcept>
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 namespace {
 constexpr int CONTEXT_STEP = 1024; // the attention cache grows by this many tokens
 constexpr int BATCH = 512;         // tokens computed at once while reading a phrase
 constexpr int SLIDE = 1024;        // a sequence that is too long loses this many at once, so that the cache lasts a while
 constexpr int TOKENS = 18816;      // melody.cpp needs the scores of these
+
+std::filesystem::path program() {
+#ifdef _WIN32
+    std::wstring path(32768, L'\0');
+    path.resize(GetModuleFileNameW(nullptr, path.data(), (DWORD) path.size()));
+    return path;
+#else
+    return std::filesystem::read_symlink("/proc/self/exe");
+#endif
+}
 
 struct Layer {
     ggml_tensor *attn_norm, *q, *k, *v, *out, *ff_norm, *up, *up_bias, *down, *down_bias;
@@ -86,7 +100,7 @@ struct Model::State {
 
     void start_backend(int threads) {
         // Only from the program's own folder: the current one is the caller's.
-        const std::string folder = std::filesystem::read_symlink("/proc/self/exe").parent_path().string();
+        const std::string folder = program().parent_path().u8string();
         ggml_backend_load_all_from_path(folder.c_str()); // the processor back end that fits this processor best
         backend = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_CPU, nullptr);
         if (!backend) throw std::runtime_error("no processor back end was found next to the program");

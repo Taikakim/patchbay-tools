@@ -81,7 +81,7 @@ In **Settings > Mods**, section **Generate**:
 
 - Only continues. It doesn't fill gaps, vary a line or write a harmony.
 - Works on selected notes, not on clips selected in the arranger, and doesn't listen to the other tracks.
-- Runs on Bitwig 6.0.11 for Linux only. After a Bitwig update it may be unavailable.
+- Written for Bitwig 6.1.4; Patchbay translates it for 6.0 to 6.1.10 on Linux and Windows. Tried in Bitwig on 6.0.11 for Linux only, in an earlier version. After a Bitwig update it may be unavailable.
 
 ## For developers
 

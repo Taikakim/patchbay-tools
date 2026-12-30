@@ -1,6 +1,9 @@
 # Owner: GHOST-NOTE (created 2026-12-30)
 cmake_minimum_required(VERSION 3.18)
 project(melody-engine CXX C)
+if(WIN32)
+  enable_language(RC)
+endif()
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -28,10 +31,17 @@ set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=) # no paths of the builder's computer in error messages
 add_compile_options(-fno-math-errno)       # sqrtf without the newest C library
-add_link_options(-static-libstdc++ -static-libgcc)
+if(WIN32)
+  add_link_options(-static -Wl,--exclude-libs,libgcc_eh.a:libgcc.a:libstdc++.a:libwinpthread.a:libpthread.a) # nothing of the compiler's has to be installed
+else()
+  add_link_options(-static-libstdc++ -static-libgcc)
+endif()
 add_subdirectory(ggml)
 
 add_executable(melody-engine src/main.cpp src/model.cpp src/melody.cpp)
+if(WIN32)
+  target_sources(melody-engine PRIVATE windows/utf8.rc) # so that folder names in any language work
+endif()
 target_compile_options(melody-engine PRIVATE -Wall -Wextra)
 target_link_libraries(melody-engine PRIVATE ggml)
 
