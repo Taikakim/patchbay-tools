@@ -26,6 +26,7 @@ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)    # ggml's own threads can be told to 
 set(GGML_LLAMAFILE ON CACHE BOOL "" FORCE)
 set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=) # no paths of the builder's computer in error messages
 add_compile_options(-fno-math-errno)       # sqrtf without the newest C library
 add_link_options(-static-libstdc++ -static-libgcc)
 add_subdirectory(ggml)
